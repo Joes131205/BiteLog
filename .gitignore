@@ -1,0 +1,17 @@
+.DS_Store
+Thumbs.db
+.env
+.env.local
+
+server/node_modules/
+server/dist/
+server/.env
+
+mobile/.gradle/
+mobile/build/
+mobile/app/build/
+mobile/.idea/
+mobile/*.iml
+mobile/local.properties
+mobile/.cxx/
+mobile/.externalNativeBuild/
