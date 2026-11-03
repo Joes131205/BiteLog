@@ -10,7 +10,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.example.bitelog.R
+import com.example.bitelog.api.ApiClient
+import com.example.bitelog.data.requests.RegisterRequest
+import com.example.bitelog.helper.TokenManager
+import com.example.bitelog.ui.home.HomeActivity
+import kotlinx.coroutines.launch
 
 class RegisterActivity : AppCompatActivity() {
     private lateinit var etName: EditText
@@ -19,6 +25,8 @@ class RegisterActivity : AppCompatActivity() {
     private lateinit var etConfirmPassword: EditText
     private lateinit var btnRegister: Button
     private lateinit var tvLoginLink: TextView
+
+    private lateinit var tokenManager: TokenManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,6 +38,14 @@ class RegisterActivity : AppCompatActivity() {
         etConfirmPassword = findViewById(R.id.etConfirmPassword)
         btnRegister = findViewById(R.id.btnRegister)
         tvLoginLink = findViewById(R.id.tvLoginLink)
+        tokenManager = TokenManager(this)
+
+
+        if (tokenManager.getToken() != null)
+        {
+            startActivity(Intent(this@RegisterActivity, HomeActivity::class.java))
+            finish()
+        }
 
         btnRegister.setOnClickListener {
             val name = etName.text.toString().trim()
@@ -57,7 +73,47 @@ class RegisterActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            Toast.makeText(this, "Account created for $name!", Toast.LENGTH_SHORT).show()
+            btnRegister.isEnabled = false
+            btnRegister.text = "Registering..."
+
+            lifecycleScope.launch {
+                try {
+                    val response = ApiClient.instance.register(
+                        RegisterRequest(name, email, password)
+                    )
+                    if (response.isSuccessful)
+                    {
+                        val token = response.body()?.token
+                        if (token != null)
+                        {
+                            tokenManager.saveToken(token)
+                            startActivity(Intent(this@RegisterActivity, HomeActivity::class.java))
+                            finish()
+                        } else {
+                            Toast.makeText(
+                                this@RegisterActivity,
+                                "Register response did not contain a token",
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    } else {
+                        Toast.makeText(
+                            this@RegisterActivity,
+                            response.errorBody()?.string() ?: "Registration failed",
+                            Toast.LENGTH_LONG,
+                        ).show()
+                    }
+                } catch (error: Exception) {
+                    Toast.makeText(
+                        this@RegisterActivity,
+                        error.message ?: "Network error",
+                        Toast.LENGTH_LONG,
+                    ).show()
+                } finally {
+                    btnRegister.isEnabled = true
+                    btnRegister.text = "Register"
+                }
+            }
         }
 
         tvLoginLink.setOnClickListener {

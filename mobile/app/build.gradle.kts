@@ -37,6 +37,7 @@ android {
 
 dependencies {
     implementation(libs.androidx.activity.ktx)
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.2")
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
@@ -46,4 +47,6 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     implementation("com.squareup.retrofit2:retrofit:3.0.0")
     implementation("com.squareup.retrofit2:converter-gson:3.0.0")
+    implementation("androidx.recyclerview:recyclerview:1.4.0")
+
 }
