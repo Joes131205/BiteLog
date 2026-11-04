@@ -14,7 +14,7 @@ app.use(cors());
 app.use(express.json());
 
 app.get("/", (req, res) => {
-    res.json({ message: "Foodie API is running!" });
+    res.json({ message: "BiteLog API is running!" });
 });
 
 app.use("/auth", authRouter);

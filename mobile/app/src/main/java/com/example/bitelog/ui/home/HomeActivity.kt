@@ -21,7 +21,12 @@ class HomeActivity : AppCompatActivity() {
         setContentView(R.layout.activity_home)
 
         tokenManager = TokenManager(this)
-
+        if (tokenManager.getToken() == null)
+        {
+            startActivity(Intent(this, MainActivity::class.java))
+            finish()
+            return
+        }
         bottomNavigation = findViewById(R.id.bottomNavigation)
         bottomNavigation.setOnItemSelectedListener { item ->
             val fragment = when (item.itemId) {
@@ -39,12 +44,7 @@ class HomeActivity : AppCompatActivity() {
             bottomNavigation.selectedItemId = R.id.navigation_dashboard
         }
 
-        if (tokenManager.getToken() == null)
-        {
-            startActivity(Intent(this, MainActivity::class.java))
-            finish()
-            return
-        }
+
     }
 
     private fun showFragment(fragment: Fragment) {

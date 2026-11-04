@@ -18,15 +18,30 @@
         android:text="What brings you here today?"
         android:textSize="14sp"
     />
-    
-    <androidx.recyclerview.widget.RecyclerView
+
+    <TextView
+        android:id="@+id/dashboardStatus"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:id="@+id/rvDashboardFoods"
-        android:clipToPadding="false"
-        android:paddingBottom="16dp"
+        android:layout_marginTop="24dp"
+        android:text="Loading foods..."
+        android:textColor="@android:color/darker_gray"
+        android:visibility="visible" />
 
-        />
+    <Button
+        android:id="@+id/dashboardRetry"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Retry"
+        android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvDashboardFoods"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="16dp" />
 
 
 </LinearLayout>

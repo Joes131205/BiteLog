@@ -1,60 +1,155 @@
 package com.example.bitelog.ui.add
 
 import android.os.Bundle
+import android.widget.Button
+import android.widget.EditText
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.lifecycle.lifecycleScope
 import com.example.bitelog.R
+import com.example.bitelog.api.ApiClient
+import com.example.bitelog.data.requests.FoodRequest
+import com.example.bitelog.data.requests.StallRequest
+import com.example.bitelog.helper.TokenManager
+import kotlinx.coroutines.launch
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
-
-/**
- * A simple [Fragment] subclass.
- * Use the [QuickAddFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
 class QuickAddFragment : Fragment() {
-    // TODO: Rename and change types of parameters
-    private var param1: String? = null
-    private var param2: String? = null
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
-        }
-    }
-
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_quick_add, container, false)
-    }
+    ): View = inflater.inflate(R.layout.fragment_quick_add, container, false)
 
-    companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment QuickAddFragment.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            QuickAddFragment().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_PARAM1, param1)
-                    putString(ARG_PARAM2, param2)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        val stallNameInput = view.findViewById<EditText>(R.id.quickAddStallName)
+        val foodNameInput = view.findViewById<EditText>(R.id.quickAddFoodName)
+        val priceInput = view.findViewById<EditText>(R.id.quickAddPrice)
+        val ratingInput = view.findViewById<EditText>(R.id.quickAddRating)
+        val noteInput = view.findViewById<EditText>(R.id.quickAddNote)
+        val imageUrlInput = view.findViewById<EditText>(R.id.quickAddImageUrl)
+        val submitButton = view.findViewById<Button>(R.id.quickAddSubmit)
+
+        submitButton.setOnClickListener {
+            val stallName = stallNameInput.text.toString().trim()
+            val foodName = foodNameInput.text.toString().trim()
+            val priceText = priceInput.text.toString().trim()
+            val ratingText = ratingInput.text.toString().trim()
+            val note = noteInput.text.toString().trim().ifEmpty { null }
+            val imageUrl = imageUrlInput.text.toString().trim().ifEmpty { null }
+
+            if (stallName.isEmpty()) {
+                stallNameInput.error = "Stall name is required"
+                return@setOnClickListener
+            }
+
+            if (foodName.isEmpty()) {
+                foodNameInput.error = "Food name is required"
+                return@setOnClickListener
+            }
+
+            val price = priceText.toDoubleOrNull()
+            if (priceText.isNotEmpty() && (price == null || price < 0)) {
+                priceInput.error = "Enter a valid price"
+                return@setOnClickListener
+            }
+
+            val rating = ratingText.toIntOrNull()
+            if (ratingText.isNotEmpty() && (rating == null || rating !in 1..5)) {
+                ratingInput.error = "Rating must be between 1 and 5"
+                return@setOnClickListener
+            }
+
+            val token = TokenManager(requireContext()).getToken()
+            if (token == null) {
+                Toast.makeText(requireContext(), "Please log in first", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            submitButton.isEnabled = false
+
+            viewLifecycleOwner.lifecycleScope.launch {
+                try {
+                    val stallId = resolveStallId("Bearer $token", stallName)
+
+                    val response = ApiClient.instance.createFood(
+                        token = "Bearer $token",
+                        request = FoodRequest(
+                            stallId = stallId,
+                            name = foodName,
+                            note = note,
+                            price = price,
+                            rating = rating,
+                            imageUrl = imageUrl,
+                        ),
+                    )
+
+                    if (response.isSuccessful) {
+                        Toast.makeText(
+                            requireContext(),
+                            "Food saved",
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                        clearInputs(
+                            stallNameInput,
+                            foodNameInput,
+                            priceInput,
+                            ratingInput,
+                            noteInput,
+                            imageUrlInput,
+                        )
+                    } else {
+                        Toast.makeText(
+                            requireContext(),
+                            response.errorBody()?.string() ?: "Could not save food",
+                            Toast.LENGTH_LONG,
+                        ).show()
+                    }
+                } catch (error: Exception) {
+                    Toast.makeText(
+                        requireContext(),
+                        error.message ?: "Network error",
+                        Toast.LENGTH_LONG,
+                    ).show()
+                } finally {
+                    submitButton.isEnabled = true
                 }
             }
+        }
+    }
+
+    private suspend fun resolveStallId(token: String, stallName: String): String {
+        val stallsResponse = ApiClient.instance.getAllStalls(token)
+
+        if (!stallsResponse.isSuccessful) {
+            throw IllegalStateException("Could not load stalls")
+        }
+
+        val existingStall = stallsResponse.body()
+            ?.stalls
+            ?.firstOrNull { it.name.equals(stallName, ignoreCase = true) }
+
+        if (existingStall != null) {
+            return existingStall.id
+        }
+
+        val createResponse = ApiClient.instance.createStall(
+            token = token,
+            request = StallRequest(name = stallName),
+        )
+
+        if (!createResponse.isSuccessful) {
+            throw IllegalStateException("Could not create stall")
+        }
+
+        return createResponse.body()?.stall?.id
+            ?: throw IllegalStateException("Created stall did not have an ID")
+    }
+
+    private fun clearInputs(vararg inputs: EditText) {
+        inputs.forEach { it.text.clear() }
     }
 }
