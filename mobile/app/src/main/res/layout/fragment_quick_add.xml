@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/cream_background"
     android:fillViewport="true"
     tools:context=".ui.add.QuickAddFragment">
 
@@ -15,79 +17,129 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Quick Add"
-            android:textSize="28sp"
+            android:text="Add to diary"
+            android:textColor="@color/earth_brown"
+            android:textSize="26sp"
             android:textStyle="bold" />
+
+        <!-- Photo Upload Card -->
+        <LinearLayout
+            android:id="@+id/cardAddPhoto"
+            android:layout_width="match_parent"
+            android:layout_height="72dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_edit_text"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginEnd="8dp"
+                android:contentDescription="Photo icon"
+                android:src="@android:drawable/ic_menu_gallery"
+                app:tint="@color/coral_primary" />
+
+            <TextView
+                android:id="@+id/tvPhotoLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Add photo (optional)"
+                android:textColor="@color/earth_brown"
+                android:textSize="14sp" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="24dp"
-            android:text="Log something you ate"
-            android:textColor="@android:color/darker_gray"
-            android:textSize="16sp" />
+            android:layout_marginTop="20dp"
+            android:text="Where did you eat?"
+            android:textColor="@color/earth_brown"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/quickAddStallName"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Stall Name"
+            android:layout_height="54dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_edit_text"
+            android:hint="Place name (e.g. Bakmi Ayam)"
             android:inputType="text"
-            android:minHeight="56dp" />
+            android:paddingHorizontal="16dp"
+            android:textColor="@color/earth_brown"
+            android:textColorHint="@android:color/darker_gray" />
 
         <EditText
             android:id="@+id/quickAddFoodName"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="54dp"
             android:layout_marginTop="16dp"
+            android:background="@drawable/bg_edit_text"
             android:hint="Food name"
             android:inputType="textCapSentences"
-            android:minHeight="56dp" />
+            android:paddingHorizontal="16dp"
+            android:textColor="@color/earth_brown"
+            android:textColorHint="@android:color/darker_gray" />
 
-        <EditText
-            android:id="@+id/quickAddPrice"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:hint="Price"
-            android:inputType="numberDecimal"
-            android:minHeight="56dp" />
+            android:orientation="horizontal">
 
-        <EditText
-            android:id="@+id/quickAddRating"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:hint="Rating (1-5)"
-            android:inputType="number"
-            android:minHeight="56dp" />
+            <EditText
+                android:id="@+id/quickAddPrice"
+                android:layout_width="0dp"
+                android:layout_height="54dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_edit_text"
+                android:hint="Price"
+                android:inputType="numberDecimal"
+                android:paddingHorizontal="16dp"
+                android:textColor="@color/earth_brown"
+                android:textColorHint="@android:color/darker_gray" />
+
+            <EditText
+                android:id="@+id/quickAddRating"
+                android:layout_width="0dp"
+                android:layout_height="54dp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_edit_text"
+                android:hint="Rating (1-5)"
+                android:inputType="number"
+                android:paddingHorizontal="16dp"
+                android:textColor="@color/earth_brown"
+                android:textColorHint="@android:color/darker_gray" />
+        </LinearLayout>
 
         <EditText
             android:id="@+id/quickAddNote"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="96dp"
             android:layout_marginTop="16dp"
+            android:background="@drawable/bg_edit_text"
             android:gravity="top"
-            android:hint="Note (optional)"
+            android:hint="Notes (optional, e.g. Extra pangsit, sambal pedas)"
             android:inputType="textCapSentences|textMultiLine"
-            android:minHeight="96dp" />
-
-        <EditText
-            android:id="@+id/quickAddImageUrl"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:hint="Image URL (optional)"
-            android:inputType="textUri"
-            android:minHeight="56dp" />
+            android:padding="16dp"
+            android:textColor="@color/earth_brown"
+            android:textColorHint="@android:color/darker_gray" />
 
         <Button
             android:id="@+id/quickAddSubmit"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="54dp"
             android:layout_marginTop="24dp"
-            android:text="Save Food" />
+            android:backgroundTint="@color/coral_primary"
+            android:text="Add to diary"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
     </LinearLayout>
 

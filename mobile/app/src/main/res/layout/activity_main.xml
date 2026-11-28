@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/cream_background"
     android:padding="24dp">
 
     <LinearLayout
@@ -16,24 +17,27 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
-            android:layout_width="96dp"
-            android:layout_height="96dp"
-            android:layout_marginBottom="16dp"
-            android:src="@drawable/ic_restaurant" />
+            android:layout_width="112dp"
+            android:layout_height="112dp"
+            android:layout_marginBottom="24dp"
+            android:contentDescription="Piringku Logo"
+            android:src="@drawable/logo" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="BiteLog"
-            android:textSize="36sp"
+            android:text="Piringku"
+            android:textColor="@color/earth_brown"
+            android:textSize="38sp"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Track your favorite stalls and meals effortlessly."
-            android:textColor="@android:color/darker_gray"
+            android:gravity="center"
+            android:text="Remember every place you loved to eat."
+            android:textColor="@color/earth_brown"
             android:textSize="16sp" />
     </LinearLayout>
 
@@ -41,26 +45,32 @@
         android:id="@+id/buttonContainer"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:gravity="center"
         android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
         <Button
-            android:id="@+id/btnGoToLogin"
+            android:id="@+id/btnGetStarted"
             android:layout_width="match_parent"
             android:layout_height="54dp"
-            android:layout_marginBottom="12dp"
-            android:text="Login"
-            android:textSize="16sp" />
+            android:layout_marginBottom="16dp"
+            android:backgroundTint="@color/coral_primary"
+            android:text="Get started"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
-        <Button
-            android:id="@+id/btnGoToRegister"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            style="?attr/materialButtonOutlinedStyle"
-            android:text="Create Account"
-            android:textSize="16sp" />
+        <TextView
+            android:id="@+id/tvHaveAccount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="8dp"
+            android:text="I have an account"
+            android:textColor="@color/coral_primary"
+            android:textSize="16sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

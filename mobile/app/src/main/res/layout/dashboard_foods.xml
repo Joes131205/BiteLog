@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/dashboard_foods"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:padding="16dp"
-    android:id="@+id/dashboard_foods">
+    android:padding="16dp">
 
     <ImageView
         android:id="@+id/ivFoodImage"
         android:layout_width="72dp"
-        android:layout_height="72dp" />
+        android:layout_height="72dp"
+        android:visibility="gone" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:layout_marginStart="16dp"
         android:orientation="vertical">
 
         <TextView
@@ -23,6 +23,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Chicken Rice"
+            android:textColor="@color/earth_brown"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -30,13 +31,18 @@
             android:id="@+id/foodDetails"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Central Market · $4.50" />
+            android:text="Rp0"
+            android:textColor="@color/earth_brown"
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/foodRating"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Rating: ★★★★★" />
+            android:text="★ 5"
+            android:textColor="@color/coral_primary"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
     </LinearLayout>
 

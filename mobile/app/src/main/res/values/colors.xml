@@ -2,4 +2,8 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="cream_background">#fff7ed</color>
+    <color name="coral_primary">#e8523d</color>
+    <color name="soft_peach">#fbe2da</color>
+    <color name="earth_brown">#342620</color>
 </resources>

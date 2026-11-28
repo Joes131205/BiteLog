@@ -17,4 +17,12 @@ class TokenManager(context: Context) {
     fun clearToken() {
         prefs.edit().remove("TOKEN").apply()
     }
+
+    fun saveDarkMode(isDarkMode: Boolean) {
+        prefs.edit().putBoolean("DARK_MODE", isDarkMode).apply()
+    }
+
+    fun isDarkMode(): Boolean {
+        return prefs.getBoolean("DARK_MODE", false)
+    }
 }

@@ -1,13 +1,17 @@
 package com.example.bitelog.ui.add
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
-import android.widget.Button
-import android.widget.EditText
-import android.widget.Toast
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
+import android.widget.EditText
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.bitelog.R
 import com.example.bitelog.api.ApiClient
@@ -17,6 +21,22 @@ import com.example.bitelog.helper.TokenManager
 import kotlinx.coroutines.launch
 
 class QuickAddFragment : Fragment() {
+    private var selectedImageUri: Uri? = null
+    private lateinit var tvPhotoLabel: TextView
+
+    private val pickImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        if (uri != null) {
+            try {
+                requireContext().contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (_: Exception) {}
+            selectedImageUri = uri
+            tvPhotoLabel.text = "Photo selected!"
+        }
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -30,8 +50,13 @@ class QuickAddFragment : Fragment() {
         val priceInput = view.findViewById<EditText>(R.id.quickAddPrice)
         val ratingInput = view.findViewById<EditText>(R.id.quickAddRating)
         val noteInput = view.findViewById<EditText>(R.id.quickAddNote)
-        val imageUrlInput = view.findViewById<EditText>(R.id.quickAddImageUrl)
+        val cardAddPhoto = view.findViewById<View>(R.id.cardAddPhoto)
+        tvPhotoLabel = view.findViewById<TextView>(R.id.tvPhotoLabel)
         val submitButton = view.findViewById<Button>(R.id.quickAddSubmit)
+
+        cardAddPhoto.setOnClickListener {
+            pickImageLauncher.launch("image/*")
+        }
 
         submitButton.setOnClickListener {
             val stallName = stallNameInput.text.toString().trim()
@@ -39,7 +64,7 @@ class QuickAddFragment : Fragment() {
             val priceText = priceInput.text.toString().trim()
             val ratingText = ratingInput.text.toString().trim()
             val note = noteInput.text.toString().trim().ifEmpty { null }
-            val imageUrl = imageUrlInput.text.toString().trim().ifEmpty { null }
+            val imageUrl = selectedImageUri?.toString()
 
             if (stallName.isEmpty()) {
                 stallNameInput.error = "Stall name is required"
@@ -65,7 +90,7 @@ class QuickAddFragment : Fragment() {
 
             val token = TokenManager(requireContext()).getToken()
             if (token == null) {
-                Toast.makeText(requireContext(), "Please log in first", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Please log first", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -93,13 +118,14 @@ class QuickAddFragment : Fragment() {
                             "Food saved",
                             Toast.LENGTH_SHORT,
                         ).show()
+                        selectedImageUri = null
+                        tvPhotoLabel.text = "Add photo (optional)"
                         clearInputs(
                             stallNameInput,
                             foodNameInput,
                             priceInput,
                             ratingInput,
                             noteInput,
-                            imageUrlInput,
                         )
                     } else {
                         Toast.makeText(

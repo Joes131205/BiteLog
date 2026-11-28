@@ -16,12 +16,17 @@ import com.example.bitelog.helper.TokenManager
 import kotlinx.coroutines.launch
 
 class DashboardFragment : Fragment() {
+
+    private lateinit var tvUsername: TextView
+    private lateinit var tvStatEntries: TextView
+    private lateinit var tvStatSpots: TextView
+    private lateinit var tvStatSpent: TextView
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View = inflater.inflate(R.layout.fragment_dashboard, container, false)
-
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -29,13 +34,42 @@ class DashboardFragment : Fragment() {
         val recyclerView = view.findViewById<RecyclerView>(R.id.rvDashboardFoods)
         val status = view.findViewById<TextView>(R.id.dashboardStatus)
         val retryButton = view.findViewById<Button>(R.id.dashboardRetry)
+        tvUsername = view.findViewById<TextView>(R.id.tvUsername)
+        tvStatEntries = view.findViewById<TextView>(R.id.tvStatEntries)
+        tvStatSpots = view.findViewById<TextView>(R.id.tvStatSpots)
+        tvStatSpent = view.findViewById<TextView>(R.id.tvStatSpent)
+
+        val tokenManager = TokenManager(requireContext())
+        val token = tokenManager.getToken()
+
+        if (token == null) {
+            status.text = "You are not logged in"
+            tvUsername.text = "Hello, Guest!"
+            return
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val response = ApiClient.instance.getMe("Bearer $token")
+                val user = response.body()?.user
+                if (response.isSuccessful && user != null) {
+                    val rawName = user.name
+                    val displayName = if (rawName.contains("@")) rawName.substringBefore("@") else rawName
+                    tvUsername.text = "Hello, ${displayName.replaceFirstChar { it.uppercase() }}!"
+                } else {
+                    tvUsername.text = "Hello, User!"
+                }
+            } catch (e: Exception) {
+                tvUsername.text = "Hello!"
+            }
+        }
 
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
-        retryButton.setOnClickListener { loadFoods(recyclerView, status, retryButton) }
-        loadFoods(recyclerView, status, retryButton)
+        retryButton.setOnClickListener { loadDashboardData(recyclerView, status, retryButton) }
+        loadDashboardData(recyclerView, status, retryButton)
     }
 
-    private fun loadFoods(
+    private fun loadDashboardData(
         recyclerView: RecyclerView,
         status: TextView,
         retryButton: Button,
@@ -48,21 +82,32 @@ class DashboardFragment : Fragment() {
             return
         }
 
-        status.text = "Loading foods..."
+        status.text = "Loading dashboard..."
         status.visibility = View.VISIBLE
         retryButton.visibility = View.GONE
         recyclerView.visibility = View.GONE
 
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val response = ApiClient.instance.getAllFoods("Bearer $token")
-                if (!response.isSuccessful) {
+                val tokenStr = "Bearer $token"
+                val foodsResponse = ApiClient.instance.getAllFoods(tokenStr)
+                val stallsResponse = ApiClient.instance.getAllStalls(tokenStr)
+
+                if (!foodsResponse.isSuccessful) {
                     status.text = "Could not load foods"
                     retryButton.visibility = View.VISIBLE
                     return@launch
                 }
 
-                val foods = response.body()?.foods.orEmpty()
+                val foods = foodsResponse.body()?.foods.orEmpty()
+                val stalls = if (stallsResponse.isSuccessful) stallsResponse.body()?.stalls.orEmpty() else emptyList()
+
+                // Calculate & set database stats
+                tvStatEntries.text = foods.size.toString()
+                tvStatSpots.text = stalls.size.toString()
+                val totalSpent = foods.sumOf { it.price ?: 0.0 }
+                tvStatSpent.text = "Rp${totalSpent.toInt()}"
+
                 recyclerView.adapter = DashboardFoodAdapter(foods)
 
                 if (foods.isEmpty()) {
