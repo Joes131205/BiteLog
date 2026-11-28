@@ -8,8 +8,10 @@
         // Environment Settings
         // See also https://aka.ms/tsconfig/module
         "module": "commonjs",
+        "moduleResolution": "node",
         "target": "esnext",
         "types": ["node"],
+        "typeRoots": ["./node_modules/@types"],
         // For nodejs:
         // "lib": ["esnext"],
         // "types": ["node"],
