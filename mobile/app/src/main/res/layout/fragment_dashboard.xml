@@ -5,13 +5,15 @@
     android:layout_height="match_parent"
     android:background="@color/cream_background"
     android:orientation="vertical"
-    android:padding="20dp">
+    android:paddingStart="20dp"
+    android:paddingTop="24dp"
+    android:paddingEnd="20dp">
 
     <!-- Header -->
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp">
+        android:layout_marginBottom="20dp">
 
         <TextView
             android:id="@+id/tvUsername"
@@ -19,7 +21,7 @@
             android:layout_height="wrap_content"
             android:text="Hi, User"
             android:textColor="@color/earth_brown"
-            android:textSize="26sp"
+            android:textSize="28sp"
             android:textStyle="bold" />
 
         <ImageView
@@ -31,11 +33,20 @@
             android:src="@drawable/logo" />
     </RelativeLayout>
 
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="-16dp"
+        android:layout_marginBottom="20dp"
+        android:text="Your food diary, one bite at a time"
+        android:textColor="@android:color/darker_gray"
+        android:textSize="14sp" />
+
     <!-- Stats Row -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="20dp"
+        android:layout_marginBottom="24dp"
         android:baselineAligned="false"
         android:orientation="horizontal"
         android:weightSum="3">
@@ -46,9 +57,10 @@
             android:layout_weight="1"
             android:layout_marginEnd="8dp"
             android:background="@drawable/bg_card"
+            android:elevation="2dp"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="16dp">
 
             <TextView
                 android:id="@+id/tvStatEntries"
@@ -56,7 +68,7 @@
                 android:layout_height="wrap_content"
                 android:text="0"
                 android:textColor="@color/coral_primary"
-                android:textSize="20sp"
+                android:textSize="24sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -73,9 +85,10 @@
             android:layout_weight="1"
             android:layout_marginHorizontal="4dp"
             android:background="@drawable/bg_card"
+            android:elevation="2dp"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="16dp">
 
             <TextView
                 android:id="@+id/tvStatSpots"
@@ -83,7 +96,7 @@
                 android:layout_height="wrap_content"
                 android:text="0"
                 android:textColor="@color/coral_primary"
-                android:textSize="20sp"
+                android:textSize="24sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -100,9 +113,10 @@
             android:layout_weight="1"
             android:layout_marginStart="8dp"
             android:background="@drawable/bg_card"
+            android:elevation="2dp"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="16dp">
 
             <TextView
                 android:id="@+id/tvStatSpent"
@@ -128,16 +142,18 @@
         android:layout_marginBottom="12dp"
         android:text="Recent entries"
         android:textColor="@color/earth_brown"
-        android:textSize="18sp"
+        android:textSize="20sp"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/dashboardStatus"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="8dp"
         android:text="Loading foods..."
         android:textColor="@color/earth_brown"
+        android:gravity="center"
+        android:padding="20dp"
         android:visibility="visible" />
 
     <Button
@@ -155,6 +171,7 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
+        android:paddingTop="4dp"
         android:paddingBottom="16dp" />
 
 </LinearLayout>

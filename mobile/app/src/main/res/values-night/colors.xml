@@ -2,8 +2,9 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="cream_background">#120e0b</color>
-    <color name="coral_primary">#e8523d</color>
-    <color name="soft_peach">#2c2018</color>
-    <color name="earth_brown">#f7ede2</color>
+    <color name="cream_background">#15120f</color>
+    <color name="card_surface">#211c18</color>
+    <color name="coral_primary">#f07861</color>
+    <color name="soft_peach">#30251f</color>
+    <color name="earth_brown">#f5ece4</color>
 </resources>

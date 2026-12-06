@@ -15,10 +15,11 @@
         android:id="@+id/bottomNavigation"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/soft_peach"
+        android:background="@color/card_surface"
         app:itemIconTint="@color/nav_item_color"
         app:itemTextColor="@color/nav_item_color"
         app:labelVisibilityMode="labeled"
+        app:elevation="12dp"
         app:menu="@menu/home_navigation" />
 
 </LinearLayout>

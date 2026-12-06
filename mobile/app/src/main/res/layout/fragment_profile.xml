@@ -12,7 +12,10 @@
         android:layout_height="wrap_content"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:paddingStart="22dp"
+        android:paddingTop="28dp"
+        android:paddingEnd="22dp"
+        android:paddingBottom="28dp">
 
         <TextView
             android:layout_width="wrap_content"
@@ -20,7 +23,7 @@
             android:layout_gravity="start"
             android:text="Profile"
             android:textColor="@color/earth_brown"
-            android:textSize="26sp"
+            android:textSize="28sp"
             android:textStyle="bold" />
 
         <!-- Avatar Circle -->
@@ -61,6 +64,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
             android:background="@drawable/bg_edit_text"
+            android:elevation="1dp"
             android:orientation="vertical"
             android:padding="16dp">
 

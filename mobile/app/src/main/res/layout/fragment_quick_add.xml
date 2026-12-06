@@ -12,15 +12,26 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:paddingStart="22dp"
+        android:paddingTop="28dp"
+        android:paddingEnd="22dp"
+        android:paddingBottom="28dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Add to diary"
             android:textColor="@color/earth_brown"
-            android:textSize="26sp"
+            android:textSize="28sp"
             android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Save the good stuff for later."
+            android:textColor="@android:color/darker_gray"
+            android:textSize="14sp" />
 
         <!-- Photo Upload Card -->
         <LinearLayout
@@ -30,6 +41,7 @@
             android:layout_marginTop="20dp"
             android:background="@drawable/bg_edit_text"
             android:clickable="true"
+            android:elevation="1dp"
             android:focusable="true"
             android:gravity="center"
             android:orientation="horizontal">
