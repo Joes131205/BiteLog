@@ -18,6 +18,7 @@
         android:background="@color/card_surface"
         app:itemIconTint="@color/nav_item_color"
         app:itemTextColor="@color/nav_item_color"
+        app:itemRippleColor="@color/soft_peach"
         app:labelVisibilityMode="labeled"
         app:elevation="12dp"
         app:menu="@menu/home_navigation" />

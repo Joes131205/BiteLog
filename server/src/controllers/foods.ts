@@ -68,7 +68,9 @@ export const getFoodLogs = async (
         const userFood = await db
             .select()
             .from(foods)
-            .where(eq(foods.userId, userId));
+            .where(eq(foods.userId, userId))
+            .leftJoin(stalls, eq(foods.stallId, stalls.id));
+
         res.status(200).json({ success: true, foods: userFood });
     } catch (error) {
         console.error(error);
@@ -85,7 +87,10 @@ export const getFoodById = async (
         const parsedId = idSchema.safeParse(req.params.id);
 
         if (!parsedId.success) {
-            res.status(400).json({ success: false, message: "Invalid food ID" });
+            res.status(400).json({
+                success: false,
+                message: "Invalid food ID",
+            });
             return;
         }
 
@@ -122,7 +127,10 @@ export const updateFood = async (
         const parsedId = idSchema.safeParse(req.params.id);
 
         if (!parsedId.success) {
-            res.status(400).json({ success: false, message: "Invalid food ID" });
+            res.status(400).json({
+                success: false,
+                message: "Invalid food ID",
+            });
             return;
         }
 
@@ -168,7 +176,10 @@ export const deleteFood = async (
         const parsedId = idSchema.safeParse(req.params.id);
 
         if (!parsedId.success) {
-            res.status(400).json({ success: false, message: "Invalid food ID" });
+            res.status(400).json({
+                success: false,
+                message: "Invalid food ID",
+            });
             return;
         }
 

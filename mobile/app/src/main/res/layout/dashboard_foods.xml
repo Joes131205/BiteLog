@@ -3,17 +3,19 @@
     android:id="@+id/dashboard_foods"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
+    android:layout_marginBottom="8dp"
     android:background="@drawable/bg_card"
-    android:elevation="1dp"
     android:orientation="horizontal"
-    android:padding="14dp">
+    android:padding="12dp">
 
     <ImageView
         android:id="@+id/ivFoodImage"
-        android:layout_width="72dp"
-        android:layout_height="72dp"
-        android:layout_marginEnd="14dp"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/bg_food_image"
+        android:clipToOutline="true"
+        android:scaleType="centerCrop"
         android:visibility="gone" />
 
     <LinearLayout
@@ -28,25 +30,48 @@
             android:layout_height="wrap_content"
             android:text="Chicken Rice"
             android:textColor="@color/earth_brown"
-            android:textSize="18sp"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/foodDetails"
+            android:id="@+id/foodStall"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Rp0"
-            android:textColor="@android:color/darker_gray"
-            android:textSize="14sp" />
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/muted_text"
+            android:textSize="12sp" />
 
-        <TextView
-            android:id="@+id/foodRating"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="★ 5"
-            android:textColor="@color/coral_primary"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/foodDetails"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Rp0"
+                android:textColor="@color/earth_brown"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/foodRating"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_rating_pill"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="3dp"
+                android:text="★ 5"
+                android:textColor="@color/coral_primary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
     </LinearLayout>
 

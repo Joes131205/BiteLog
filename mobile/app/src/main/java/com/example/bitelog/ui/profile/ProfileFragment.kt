@@ -30,7 +30,9 @@ class ProfileFragment : Fragment() {
         val status = view.findViewById<TextView>(R.id.profileStatus)
         val name = view.findViewById<TextView>(R.id.profileName)
         val email = view.findViewById<TextView>(R.id.profileEmail)
+        val avatar = view.findViewById<TextView>(R.id.profileAvatar)
         val logout = view.findViewById<Button>(R.id.profileLogout)
+        val themeRow = view.findViewById<View>(R.id.themeRow)
         val themeSwitch = view.findViewById<SwitchCompat>(R.id.themeSwitch)
         val tokenManager = TokenManager(requireContext())
 
@@ -44,11 +46,21 @@ class ProfileFragment : Fragment() {
 
         themeSwitch.setOnCheckedChangeListener { _, isChecked ->
             tokenManager.saveDarkMode(isChecked)
-            if (isChecked) {
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+            val requestedMode = if (isChecked) {
+                AppCompatDelegate.MODE_NIGHT_YES
             } else {
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+                AppCompatDelegate.MODE_NIGHT_NO
             }
+            if (AppCompatDelegate.getDefaultNightMode() != requestedMode) {
+                AppCompatDelegate.setDefaultNightMode(requestedMode)
+            }
+        }
+        themeRow.setOnClickListener { themeSwitch.isChecked = !themeSwitch.isChecked }
+        view.findViewById<View>(R.id.manageFoodsRow).setOnClickListener {
+            startActivity(Intent(requireContext(), FoodsActivity::class.java))
+        }
+        view.findViewById<View>(R.id.manageStallsRow).setOnClickListener {
+            startActivity(Intent(requireContext(), StallsActivity::class.java))
         }
 
         logout.setOnClickListener {
@@ -65,6 +77,7 @@ class ProfileFragment : Fragment() {
             status.text = "You are not logged in"
             name.text = "Guest"
             email.text = "Not logged in"
+            avatar.text = "G"
             return
         }
 
@@ -77,15 +90,18 @@ class ProfileFragment : Fragment() {
                     name.text = user.name
                     email.text = user.email
                     status.text = "Account details"
+                    avatar.text = user.name.firstOrNull()?.uppercaseChar()?.toString() ?: "?"
                 } else {
                     status.text = "Could not load profile"
                     name.text = "Unknown User"
                     email.text = "-"
+                    avatar.text = "?"
                 }
             } catch (error: Exception) {
                 status.text = error.message ?: "Network error"
                 name.text = "Error"
                 email.text = "-"
+                avatar.text = "?"
             }
         }
     }

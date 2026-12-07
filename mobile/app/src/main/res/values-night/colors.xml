@@ -2,9 +2,14 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="cream_background">#15120f</color>
-    <color name="card_surface">#211c18</color>
-    <color name="coral_primary">#f07861</color>
-    <color name="soft_peach">#30251f</color>
-    <color name="earth_brown">#f5ece4</color>
+    <color name="cream_background">#15120F</color>
+    <color name="card_surface">#211C18</color>
+    <color name="coral_primary">#F07861</color>
+    <color name="soft_peach">#30251F</color>
+    <color name="earth_brown">#F5ECE4</color>
+    <color name="leaf_green">#A4CDB1</color>
+    <color name="mint_surface">#2B3D32</color>
+    <color name="muted_text">#B6C0B8</color>
+    <color name="line_subtle">#3B453E</color>
+    <color name="gold_accent">#E4BD6F</color>
 </resources>

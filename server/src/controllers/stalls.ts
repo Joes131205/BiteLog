@@ -67,7 +67,10 @@ export const getStallById = async (
         const parsedId = idSchema.safeParse(req.params.id);
 
         if (!parsedId.success) {
-            res.status(400).json({ success: false, message: "Invalid stall ID" });
+            res.status(400).json({
+                success: false,
+                message: "Invalid stall ID",
+            });
             return;
         }
 
@@ -104,7 +107,10 @@ export const updateStall = async (
         const parsedId = idSchema.safeParse(req.params.id);
 
         if (!parsedId.success) {
-            res.status(400).json({ success: false, message: "Invalid stall ID" });
+            res.status(400).json({
+                success: false,
+                message: "Invalid stall ID",
+            });
             return;
         }
 
@@ -150,7 +156,10 @@ export const deleteStall = async (
         const parsedId = idSchema.safeParse(req.params.id);
 
         if (!parsedId.success) {
-            res.status(400).json({ success: false, message: "Invalid stall ID" });
+            res.status(400).json({
+                success: false,
+                message: "Invalid stall ID",
+            });
             return;
         }
 

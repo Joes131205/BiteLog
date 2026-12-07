@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.bitelog.R
 import com.example.bitelog.api.ApiClient
 import com.example.bitelog.helper.TokenManager
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import kotlinx.coroutines.launch
 
 class DashboardFragment : Fragment() {
@@ -34,6 +35,7 @@ class DashboardFragment : Fragment() {
         val recyclerView = view.findViewById<RecyclerView>(R.id.rvDashboardFoods)
         val status = view.findViewById<TextView>(R.id.dashboardStatus)
         val retryButton = view.findViewById<Button>(R.id.dashboardRetry)
+        val addFirstButton = view.findViewById<Button>(R.id.dashboardAddFirst)
         tvUsername = view.findViewById<TextView>(R.id.tvUsername)
         tvStatEntries = view.findViewById<TextView>(R.id.tvStatEntries)
         tvStatSpots = view.findViewById<TextView>(R.id.tvStatSpots)
@@ -65,26 +67,36 @@ class DashboardFragment : Fragment() {
         }
 
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
-        retryButton.setOnClickListener { loadDashboardData(recyclerView, status, retryButton) }
-        loadDashboardData(recyclerView, status, retryButton)
+        retryButton.setOnClickListener {
+            loadDashboardData(recyclerView, status, retryButton, addFirstButton)
+        }
+        addFirstButton.setOnClickListener {
+            requireActivity()
+                .findViewById<BottomNavigationView>(R.id.bottomNavigation)
+                .selectedItemId = R.id.navigation_quick_add
+        }
+        loadDashboardData(recyclerView, status, retryButton, addFirstButton)
     }
 
     private fun loadDashboardData(
         recyclerView: RecyclerView,
         status: TextView,
         retryButton: Button,
+        addFirstButton: Button,
     ) {
         val token = TokenManager(requireContext()).getToken()
         if (token == null) {
             status.text = "Please log in to view your foods"
             status.visibility = View.VISIBLE
             retryButton.visibility = View.GONE
+            addFirstButton.visibility = View.GONE
             return
         }
 
         status.text = "Loading dashboard..."
         status.visibility = View.VISIBLE
         retryButton.visibility = View.GONE
+        addFirstButton.visibility = View.GONE
         recyclerView.visibility = View.GONE
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -100,7 +112,11 @@ class DashboardFragment : Fragment() {
                 }
 
                 val foods = foodsResponse.body()?.foods.orEmpty()
-                val stalls = if (stallsResponse.isSuccessful) stallsResponse.body()?.stalls.orEmpty() else emptyList()
+                val stalls = if (stallsResponse.isSuccessful) {
+                    stallsResponse.body()?.stalls.orEmpty()
+                } else {
+                    emptyList()
+                }
 
                 // Calculate & set database stats
                 tvStatEntries.text = foods.size.toString()
@@ -108,18 +124,26 @@ class DashboardFragment : Fragment() {
                 val totalSpent = foods.sumOf { it.price ?: 0.0 }
                 tvStatSpent.text = "Rp${totalSpent.toInt()}"
 
-                recyclerView.adapter = DashboardFoodAdapter(foods)
+                recyclerView.adapter = DashboardFoodAdapter(
+                    foods,
+                    stalls.associate { stall -> stall.id to stall.name },
+                )
 
                 if (foods.isEmpty()) {
-                    status.text = "No foods logged yet"
+                    status.text = "Your food diary starts here.\nSave a favorite bite to begin."
+                    status.visibility = View.VISIBLE
+                    addFirstButton.visibility = View.VISIBLE
                     recyclerView.visibility = View.GONE
                 } else {
                     status.visibility = View.GONE
+                    retryButton.visibility = View.GONE
+                    addFirstButton.visibility = View.GONE
                     recyclerView.visibility = View.VISIBLE
                 }
             } catch (error: Exception) {
                 status.text = error.message ?: "Network error"
                 retryButton.visibility = View.VISIBLE
+                addFirstButton.visibility = View.GONE
             }
         }
     }

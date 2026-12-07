@@ -13,6 +13,7 @@ import com.example.bitelog.data.models.Food
 
 class DashboardFoodAdapter(
     private val foods: List<Food>,
+    private val stallNames: Map<String, String> = emptyMap(),
 ) : RecyclerView.Adapter<DashboardFoodAdapter.DashboardFoodHolder>() {
     override fun onCreateViewHolder(
         parent: ViewGroup,
@@ -31,9 +32,10 @@ class DashboardFoodAdapter(
         val food = foods[position]
 
         holder.foodName.text = food.name
-        val formattedPrice = food.price?.toInt()?.let { "Rp$it" } ?: "Rp0"
-        holder.foodDetails.text = formattedPrice
-        holder.foodRating.text = "★ ${food.rating ?: 0}"
+        holder.foodStall.text = stallNames[food.stallId] ?: "Saved food"
+        holder.foodDetails.text = food.price?.toInt()?.let { "Rp$it" } ?: "Price not added"
+        holder.foodRating.visibility = if (food.rating == null) View.GONE else View.VISIBLE
+        if (food.rating != null) holder.foodRating.text = "★ ${food.rating}"
 
         if (!food.imageUrl.isNullOrEmpty()) {
             try {
@@ -61,6 +63,7 @@ class DashboardFoodAdapter(
 
     class DashboardFoodHolder(view: View) : RecyclerView.ViewHolder(view) {
         val foodName: TextView = view.findViewById(R.id.foodName)
+        val foodStall: TextView = view.findViewById(R.id.foodStall)
         val foodDetails: TextView = view.findViewById(R.id.foodDetails)
         val foodRating: TextView = view.findViewById(R.id.foodRating)
         val ivFoodImage: ImageView = view.findViewById(R.id.ivFoodImage)

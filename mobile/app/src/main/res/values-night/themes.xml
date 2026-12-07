@@ -1,11 +1,16 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme for Night Mode. -->
     <style name="Base.Theme.BiteLog" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/coral_primary</item>
-        <item name="colorSecondary">@color/soft_peach</item>
+        <item name="colorSecondary">@color/leaf_green</item>
+        <item name="colorSurface">@color/card_surface</item>
+        <item name="colorOnSurface">@color/earth_brown</item>
         <item name="android:windowBackground">@color/cream_background</item>
         <item name="colorOnPrimary">@color/white</item>
         <item name="android:textColorPrimary">@color/earth_brown</item>
+        <item name="android:statusBarColor">@color/cream_background</item>
+        <item name="android:navigationBarColor">@color/card_surface</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
 
     <style name="Theme.BiteLog" parent="Base.Theme.BiteLog" />

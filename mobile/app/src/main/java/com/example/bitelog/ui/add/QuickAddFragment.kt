@@ -6,8 +6,12 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -15,14 +19,19 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.bitelog.R
 import com.example.bitelog.api.ApiClient
+import com.example.bitelog.data.models.Stall
 import com.example.bitelog.data.requests.FoodRequest
 import com.example.bitelog.data.requests.StallRequest
 import com.example.bitelog.helper.TokenManager
+import com.example.bitelog.ui.dashboard.DashboardFoodAdapter
 import kotlinx.coroutines.launch
 
 class QuickAddFragment : Fragment() {
     private var selectedImageUri: Uri? = null
     private lateinit var tvPhotoLabel: TextView
+    private lateinit var tvPhotoHint: TextView
+    private lateinit var photoGlyph: ImageView
+    private lateinit var photoPreview: ImageView
 
     private val pickImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri != null) {
@@ -33,7 +42,11 @@ class QuickAddFragment : Fragment() {
                 )
             } catch (_: Exception) {}
             selectedImageUri = uri
-            tvPhotoLabel.text = "Photo selected!"
+            photoPreview.setImageURI(uri)
+            photoPreview.visibility = View.VISIBLE
+            photoGlyph.visibility = View.GONE
+            tvPhotoLabel.text = "Photo selected"
+            tvPhotoHint.text = "Tap to change"
         }
     }
 
@@ -45,14 +58,76 @@ class QuickAddFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+
+
         val stallNameInput = view.findViewById<EditText>(R.id.quickAddStallName)
         val foodNameInput = view.findViewById<EditText>(R.id.quickAddFoodName)
         val priceInput = view.findViewById<EditText>(R.id.quickAddPrice)
         val ratingInput = view.findViewById<EditText>(R.id.quickAddRating)
         val noteInput = view.findViewById<EditText>(R.id.quickAddNote)
+        val newStallHint = view.findViewById<TextView>(R.id.quickAddNewStallHint)
         val cardAddPhoto = view.findViewById<View>(R.id.cardAddPhoto)
+        photoGlyph = view.findViewById(R.id.ivPhotoGlyph)
+        photoPreview = view.findViewById(R.id.ivPhotoPreview)
         tvPhotoLabel = view.findViewById<TextView>(R.id.tvPhotoLabel)
+        tvPhotoHint = view.findViewById(R.id.tvPhotoHint)
         val submitButton = view.findViewById<Button>(R.id.quickAddSubmit)
+        val stallPicker = view.findViewById<Spinner>(R.id.spStallPicker)
+        var availableStalls = emptyList<Stall>()
+        val stallAdapter = ArrayAdapter(
+            requireContext(),
+            android.R.layout.simple_spinner_item,
+            mutableListOf("Select a stall"),
+        ).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        stallPicker.adapter = stallAdapter
+        var selectedStallId: String? = null
+        var addingNewStall = false
+        stallNameInput.visibility = View.GONE
+        newStallHint.visibility = View.GONE
+        stallPicker.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, item: View?, position: Int, id: Long) {
+                selectedStallId = availableStalls.getOrNull(position - 1)?.id
+                addingNewStall = position == availableStalls.size + 1
+                val showNewStallInput = addingNewStall
+                stallNameInput.visibility = if (showNewStallInput) View.VISIBLE else View.GONE
+                newStallHint.visibility = if (showNewStallInput) View.VISIBLE else View.GONE
+                if (!showNewStallInput) stallNameInput.text.clear()
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {
+                selectedStallId = null
+                addingNewStall = false
+                stallNameInput.visibility = View.GONE
+                newStallHint.visibility = View.GONE
+            }
+        }
+
+        val tokenManager = TokenManager(requireContext())
+        val token = tokenManager.getToken()
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                if (token == null) {
+                    Toast.makeText(requireContext(), "Please log in first", Toast.LENGTH_SHORT).show()
+                    return@launch
+                }
+                val tokenStr = "Bearer $token"
+                val stallsResponse = ApiClient.instance.getAllStalls(tokenStr)
+                if (!stallsResponse.isSuccessful) {
+                    throw IllegalStateException("Could not load stalls")
+                }
+                availableStalls = stallsResponse.body()?.stalls.orEmpty()
+                stallAdapter.addAll(availableStalls.map { it.name } + "Add a new stall...")
+            } catch (error: Exception) {
+                Toast.makeText(
+                    requireContext(),
+                    error.message ?: "Could not load stalls",
+                    Toast.LENGTH_LONG,
+                ).show()
+            }
+        }
 
         cardAddPhoto.setOnClickListener {
             pickImageLauncher.launch("image/*")
@@ -65,11 +140,6 @@ class QuickAddFragment : Fragment() {
             val ratingText = ratingInput.text.toString().trim()
             val note = noteInput.text.toString().trim().ifEmpty { null }
             val imageUrl = selectedImageUri?.toString()
-
-            if (stallName.isEmpty()) {
-                stallNameInput.error = "Stall name is required"
-                return@setOnClickListener
-            }
 
             if (foodName.isEmpty()) {
                 foodNameInput.error = "Food name is required"
@@ -88,6 +158,16 @@ class QuickAddFragment : Fragment() {
                 return@setOnClickListener
             }
 
+            if (selectedStallId == null && !addingNewStall) {
+                Toast.makeText(requireContext(), "Select a stall", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            if (addingNewStall && stallName.isEmpty()) {
+                stallNameInput.error = "Stall name is required"
+                return@setOnClickListener
+            }
+
             val token = TokenManager(requireContext()).getToken()
             if (token == null) {
                 Toast.makeText(requireContext(), "Please log first", Toast.LENGTH_SHORT).show()
@@ -98,7 +178,7 @@ class QuickAddFragment : Fragment() {
 
             viewLifecycleOwner.lifecycleScope.launch {
                 try {
-                    val stallId = resolveStallId("Bearer $token", stallName)
+                    val stallId = selectedStallId ?: resolveStallId("Bearer $token", stallName)
 
                     val response = ApiClient.instance.createFood(
                         token = "Bearer $token",
@@ -119,7 +199,11 @@ class QuickAddFragment : Fragment() {
                             Toast.LENGTH_SHORT,
                         ).show()
                         selectedImageUri = null
-                        tvPhotoLabel.text = "Add photo (optional)"
+                        photoPreview.setImageDrawable(null)
+                        photoPreview.visibility = View.GONE
+                        photoGlyph.visibility = View.VISIBLE
+                        tvPhotoLabel.text = "Add a photo"
+                        tvPhotoHint.text = "Optional - Tap to choose"
                         clearInputs(
                             stallNameInput,
                             foodNameInput,
