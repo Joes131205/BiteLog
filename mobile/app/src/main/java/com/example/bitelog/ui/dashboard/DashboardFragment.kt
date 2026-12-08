@@ -22,6 +22,9 @@ class DashboardFragment : Fragment() {
     private lateinit var tvStatEntries: TextView
     private lateinit var tvStatSpots: TextView
     private lateinit var tvStatSpent: TextView
+    private lateinit var tvMostVisited: TextView
+    private lateinit var tvRhythmDetail: TextView
+    private lateinit var tvVisitCount: TextView
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -40,6 +43,9 @@ class DashboardFragment : Fragment() {
         tvStatEntries = view.findViewById<TextView>(R.id.tvStatEntries)
         tvStatSpots = view.findViewById<TextView>(R.id.tvStatSpots)
         tvStatSpent = view.findViewById<TextView>(R.id.tvStatSpent)
+        tvMostVisited = view.findViewById<TextView>(R.id.tvMostVisited)
+        tvRhythmDetail = view.findViewById<TextView>(R.id.tvRhythmDetail)
+        tvVisitCount = view.findViewById<TextView>(R.id.tvVisitCount)
 
         val tokenManager = TokenManager(requireContext())
         val token = tokenManager.getToken()
@@ -124,10 +130,29 @@ class DashboardFragment : Fragment() {
                 val totalSpent = foods.sumOf { it.price ?: 0.0 }
                 tvStatSpent.text = "Rp${totalSpent.toInt()}"
 
-                recyclerView.adapter = DashboardFoodAdapter(
-                    foods,
-                    stalls.associate { stall -> stall.id to stall.name },
-                )
+                val stallNames = stalls.associate { stall -> stall.id to stall.name }
+                val topVisit = foods
+                    .mapNotNull { food -> food.stallId?.takeIf { it.isNotBlank() }?.let { it to food } }
+                    .groupingBy { it.first }
+                    .eachCount()
+                    .maxByOrNull { it.value }
+
+                if (topVisit != null) {
+                    val visitName = stallNames[topVisit.key] ?: "Saved stall"
+                    tvMostVisited.text = visitName
+                    tvVisitCount.text = topVisit.value.toString()
+                    tvRhythmDetail.text = if (topVisit.value == 1) {
+                        "One logged visit"
+                    } else {
+                        "${topVisit.value} logged visits"
+                    }
+                } else {
+                    tvMostVisited.text = "No visits yet"
+                    tvVisitCount.text = "0"
+                    tvRhythmDetail.text = "Your repeat places will appear here"
+                }
+
+                recyclerView.adapter = DashboardFoodAdapter(foods, stallNames)
 
                 if (foods.isEmpty()) {
                     status.text = "Your food diary starts here.\nSave a favorite bite to begin."

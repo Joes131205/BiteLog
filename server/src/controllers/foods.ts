@@ -68,8 +68,7 @@ export const getFoodLogs = async (
         const userFood = await db
             .select()
             .from(foods)
-            .where(eq(foods.userId, userId))
-            .leftJoin(stalls, eq(foods.stallId, stalls.id));
+            .where(eq(foods.userId, userId));
 
         res.status(200).json({ success: true, foods: userFood });
     } catch (error) {

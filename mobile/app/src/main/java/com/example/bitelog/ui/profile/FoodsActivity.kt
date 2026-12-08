@@ -180,6 +180,11 @@ class FoodsActivity : AppCompatActivity() {
                 }
 
                 val stallId = stalls.getOrNull(stallPicker.selectedItemPosition)?.id ?: food.stallId
+                if (stallId.isNullOrBlank()) {
+                    Toast.makeText(this@FoodsActivity, "Select a valid stall", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+
                 val token = TokenManager(this@FoodsActivity).getToken()
                 if (token == null) {
                     Toast.makeText(this@FoodsActivity, "Sign in to update this food", Toast.LENGTH_SHORT).show()
@@ -251,7 +256,7 @@ class FoodsActivity : AppCompatActivity() {
         override fun onBindViewHolder(holder: FoodViewHolder, position: Int) {
             val food = foods[position]
             holder.title.text = food.name
-            holder.subtitle.text = stallNames[food.stallId] ?: "Saved food"
+            holder.subtitle.text = food.stallId?.let { stallNames[it] } ?: "Saved food"
             val price = food.price?.toInt()?.let { "Rp$it" } ?: "No price"
             val rating = food.rating?.let { "Rating $it/5" } ?: "Unrated"
             holder.detail.text = "$price  |  $rating"
