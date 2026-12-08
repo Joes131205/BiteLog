@@ -20,15 +20,6 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:letterSpacing="0.08"
-            android:text="A NEW MEMORY"
-            android:textColor="@color/leaf_green"
-            android:textSize="11sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:fontFamily="serif"
             android:text="Log a bite"
@@ -163,11 +154,28 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
+        <Spinner
+            android:id="@+id/spFoodPicker"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_edit_text"
+            android:spinnerMode="dropdown" />
+
+        <TextView
+            android:id="@+id/quickAddNewFoodHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Add a new dish"
+            android:textColor="@color/muted_text"
+            android:textSize="13sp" />
+
         <EditText
             android:id="@+id/quickAddFoodName"
             android:layout_width="match_parent"
             android:layout_height="54dp"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/bg_edit_text"
             android:hint="Food name"
             android:inputType="textCapSentences"
