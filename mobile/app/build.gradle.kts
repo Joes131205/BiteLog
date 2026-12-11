@@ -4,14 +4,12 @@ plugins {
 
 android {
     namespace = "com.example.bitelog"
-    compileSdk {
-        version = release(37)
-    }
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.example.bitelog"
-        minSdk = 37
-        targetSdk = 37
+        minSdk = 26
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
 

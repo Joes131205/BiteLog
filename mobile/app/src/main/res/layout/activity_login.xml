@@ -12,14 +12,14 @@
         android:layout_width="72dp"
         android:layout_height="72dp"
         android:layout_marginBottom="16dp"
-        android:contentDescription="Piringku Logo"
+        android:contentDescription="BiteLog Logo"
         android:src="@drawable/logo" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
-        android:text="Welcome to Piringku"
+        android:text="Welcome to BiteLog"
         android:textColor="@color/earth_brown"
         android:textSize="28sp"
         android:textStyle="bold" />
